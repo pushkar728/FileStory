@@ -1,0 +1,2 @@
+export interface Year { fy: string; revenue: number | null; profit: number | null; margin: number | null; growth: number | null; change: number | null; filingId: string | null }
+export interface Anomaly { id: string; category: string; kind: 'Data inconsistency' | 'Missing record' | 'Suspicious trend' | 'Reporting format'; impact: string; severity: 'High' | 'Medium' | 'Low'; title: string; description: string; why: string; logic: string; handling: string; filings: string[] }
