@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Bar, CartesianGrid, Cell, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Download, FileCheck2 } from 'lucide-react';
 import type { Company } from '../hooks/useCompanyData';
@@ -11,6 +11,7 @@ const nav = [['story','Company story'],['financials','Financial performance'],['
 const tone = { High: 'text-bad', Medium: 'text-warn', Low: 'text-accent' };
 export default function Dashboard({ data }: { data: Company }) {
   const [u, setU] = useState<Unit>('lakhs');
+  useEffect(() => { document.getElementById(location.hash.slice(1))?.scrollIntoView(); }, []);
   const flagged = new Set(data.years.filter(y => data.anomalies.some(a => a.category === 'Revenue swing' && a.filings[1] === y.filingId)).map(y => y.fy));
   const s = story(data.company, data.filings, data.years, u, flagged);
   const last = [...data.years].reverse().find(y => y.revenue != null);
