@@ -3,7 +3,7 @@ import type { Year } from '../types/company';
 import { toLakhs } from '../utils/currency';
 import { growth, margin } from '../utils/calculations';
 export function normalize(filings: Filing[]): Year[] {
-  const accounts = filings.filter(f => f.form === 'Accounts' && !f.duplicate && /^\d{4}-\d{2}$/.test(f.financial_year ?? ''));
+  const accounts = filings.filter(f => f.form === 'Accounts' && !f.duplicate && /^(19|20)\d{2}-\d{2}$/.test(f.financial_year ?? ''));
   if (!accounts.length) return [];
   const starts = accounts.map(f => +f.financial_year!.slice(0, 4));
   const years: Year[] = [];

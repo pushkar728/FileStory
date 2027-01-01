@@ -9,6 +9,7 @@ Turns raw corporate filing records into a plain-English company story, financial
 - Revenue and profit chart, KPIs, lakhs/crores toggle
 - Timeline, data-quality cards, searchable filing register
 - Markdown report export
+- Upload your own JSON filings (up to 10 MB, processed in the browser), with Restore Demo Data
 
 ## Technology stack
 React, TypeScript, Vite, Tailwind CSS, Recharts, Lucide, Zod, date-fns.
@@ -57,8 +58,7 @@ On Windows PowerShell, use `npm.cmd` if scripts are blocked.
 Import the repository in Vercel. Framework preset: Vite. Build command: `npm run build`. Output: `dist`. Navigation uses `#` anchors, so no rewrite rules are needed.
 
 ## Known limitations
-- No file upload; replace `src/data/filings.json` and rebuild.
+- Uploads are not saved; a refresh returns to the demo data. Processing runs on the main thread.
 - Export is Markdown only.
 - Loan matching uses lender and amount.
-- JavaScript bundle is about 805 kB (233 kB gzipped).
 - Tested in Chromium only, not on real devices.

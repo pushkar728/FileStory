@@ -1,0 +1,16 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import raw from '../src/data/filings.json';
+import { readUpload } from '../src/hooks/useCompanyData';
+const file = (filings: unknown[]) => JSON.stringify({ company: 'T', filings });
+const row = (i: number) => ({ id: `L${i}`, form: 'Accounts', filed: '2020-10-01', financial_year: '2019-20', unit: 'lakhs', revenue: 10, profit: 1 });
+const good = (text: string) => { const r = readUpload(text); assert.ok(!('error' in r), JSON.stringify(r)); return r as Exclude<typeof r, { error: string }>; };
+const bad = (text: string) => { const r = readUpload(text); assert.ok('error' in r); return r.error as string; };
+test('valid upload counts, demo untouched', () => { const copy = structuredClone(raw); assert.deepEqual(good(JSON.stringify(raw)).counts, { accepted: 18, rejected: 0, duplicates: 1 }); assert.deepEqual(raw, copy); });
+test('byte order mark', () => good('\uFEFF' + file([row(1)])));
+test('empty', () => assert.equal(good(file([])).data.filings.length, 0));
+test('invalid JSON', () => assert.match(bad('{oops'), /valid JSON/));
+test('wrong schema', () => assert.match(bad('{"filings":5}'), /company.*filings|format/));
+test('partly malformed', () => assert.deepEqual(good(file([row(1), { form: 'x' }, null])).counts, { accepted: 1, rejected: 2, duplicates: 0 }));
+test('all rejected', () => assert.match(bad(file([{}, 3])), /rejected/));
+test('10,000 records', () => assert.equal(good(file(Array.from({ length: 10000 }, (_, i) => row(i)))).counts.accepted, 10000));

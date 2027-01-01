@@ -10,7 +10,7 @@ const meta: Record<string, [Anomaly['kind'], string]> = {
   'Profit swing': ['Suspicious trend', 'The profit trend needs review before conclusions are drawn.'],
   Malformed: ['Data inconsistency', 'Affected values are unavailable.'],
 };
-export function detect(filings: Filing[], years: Year[], rejected: number[]): Anomaly[] {
+export function detect(filings: Filing[], years: Year[], rejected: { row: number; reason: string }[]): Anomaly[] {
   const out: Anomaly[] = [];
   const add = (category: string, severity: Anomaly['severity'], title: string, description: string, why: string, logic: string, handling: string, ids: string[] = []) =>
     out.push({ id: `A${out.length + 1}`, category, kind: meta[category][0], impact: meta[category][1], severity, title, description, why, logic, handling, filings: ids });
@@ -38,8 +38,8 @@ export function detect(filings: Filing[], years: Year[], rejected: number[]): An
   const known = ['Incorporation', 'Accounts', 'Annual return', 'Share allotment', 'Loan registered', 'Loan repaid', 'Director left', 'Director joined'];
   filings.forEach(f => {
     if (!known.includes(f.form)) add('Malformed', 'Low', `Unknown filing type in ${f.id}`, f.form, 'Its meaning is not interpreted.', 'Form not in the known list', 'Kept in register and timeline.', [f.id]);
-    if (f.form === 'Accounts' && !/^\d{4}-\d{2}$/.test(f.financial_year ?? '')) add('Malformed', 'High', `Invalid financial year in ${f.id}`, `Value: ${f.financial_year ?? 'missing'}`, 'The accounts cannot be placed in a year.', 'Format YYYY-YY', 'Excluded from calculations; kept in register.', [f.id]);
+    if (f.form === 'Accounts' && !/^(19|20)\d{2}-\d{2}$/.test(f.financial_year ?? '')) add('Malformed', 'High', `Invalid financial year in ${f.id}`, `Value: ${f.financial_year ?? 'missing'}`, 'The accounts cannot be placed in a year.', 'Format YYYY-YY', 'Excluded from calculations; kept in register.', [f.id]);
   });
-  if (rejected.length) add('Malformed', 'High', 'Unreadable rows', `Rows ${rejected.join(', ')}`, 'Data is excluded.', 'Schema validation', 'Skipped.');
+  if (rejected.length) add('Malformed', 'High', 'Unreadable rows', rejected.slice(0, 10).map(r => `Row ${r.row} (${r.reason})`).join('. ') + (rejected.length > 10 ? `. ${rejected.length - 10} more.` : ''), 'Data is excluded.', 'Schema validation', 'Skipped.');
   return out;
 }

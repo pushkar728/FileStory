@@ -22,6 +22,6 @@ export function story(company: string, filings: Filing[], years: Year[], u: Unit
     f.form === 'Incorporation' ? `Directors: ${f.directors?.join(', ') ?? 'not reported'}; capital ${money(toLakhs(f.capital_inr, 'rupees'), u)}` :
     f.form === 'Share allotment' ? `${f.shares?.toLocaleString('en-IN') ?? 'Unreported number of'} shares, raised ${money(toLakhs(f.raised_inr, 'rupees'), u)}` :
     f.lender ? `${f.lender}, ${money(toLakhs(f.amount_inr, 'rupees'), u)}` : f.name ?? 'See filing' })).sort((a, b) => (a.f.date ?? '').localeCompare(b.f.date ?? ''));
-  const holders = live.filter(f => f.shareholders != null).map(f => `${f.shareholders} (${f.financial_year})`).join(', ');
+  const holders = live.filter(f => f.shareholders != null).map(f => `${f.shareholders} (${f.financial_year})`).slice(-10).join(', ');
   return { summary, yearly, events, holders };
 }

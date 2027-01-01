@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "tsx --test tests/data.test.ts"
+    "test": "tsx --test tests/data.test.ts tests/upload.test.ts"
   },
   "dependencies": {
     "date-fns": "^4.4.0",
